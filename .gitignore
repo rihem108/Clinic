@@ -1,0 +1,28 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+
+### Database & credentials ###
+*.db
+*.mv.db
+*.trace.db
+*.log
+.env
+
+### Eclipse / NetBeans / VS Code ###
+.classpath
+.project
+.settings
+/nbproject/private/
+build/
+.vscode/
+
+### Mac OS ###
+.DS_Store
