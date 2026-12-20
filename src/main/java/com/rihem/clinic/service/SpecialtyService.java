@@ -1,6 +1,6 @@
 package com.rihem.clinic.service;
 
-import com.rihem.clinic.entity.Specialty;
+import com.rihem.clinic.model.Specialty;
 import com.rihem.clinic.repository.SpecialtyRepository;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
@@ -20,7 +20,10 @@ public class SpecialtyService {
     @Transactional                                  // (4)
     public Specialty create(String name) {
         if (name == null || name.isBlank()) {       // (5)
-            throw new IllegalArgumentException("Name is required");
+            throw new ValidationException("Name is required");
+        }
+        if (repository.existsByName(name.trim())) {
+            throw new ValidationException("This specialty already exists");
         }
         Specialty s = new Specialty();
         s.setName(name.trim());

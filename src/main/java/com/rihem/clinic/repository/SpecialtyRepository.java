@@ -1,16 +1,24 @@
 package com.rihem.clinic.repository;
 
-import com.rihem.clinic.entity.Specialty;
-import jakarta.enterprise.context.ApplicationScoped;
+import com.rihem.clinic.model.Specialty;
+import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.util.List;
 
-@ApplicationScoped
+@Stateless
 public class SpecialtyRepository {
 
-    @PersistenceContext
+    @PersistenceContext(unitName = "clinicPU")
     private EntityManager em;
+
+    public boolean existsByName(String name) {
+        Long count = em.createQuery(
+                        "SELECT COUNT(s) FROM Specialty s WHERE LOWER(s.name) = LOWER(:name)", Long.class)
+                .setParameter("name", name)
+                .getSingleResult();
+        return count > 0;
+    }
 
     public List<Specialty> findAll() {
         return em.createQuery(
