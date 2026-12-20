@@ -4,6 +4,13 @@
 <html>
 <head><title>Specialties</title></head>
 <body>
+<p>
+    Signed in as <c:out value="${currentUser.fullName}"/> (<c:out value="${currentUser.role}"/>)
+</p>
+<form method="post" action="${pageContext.request.contextPath}/logout">
+    <button type="submit">Sign out</button>
+</form>
+
 <h1>Specialties</h1>
 
 <c:if test="${not empty error}">
