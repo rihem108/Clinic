@@ -20,6 +20,10 @@ public class UserRepository {
                 .orElse(null);
     }
 
+    public User findById(Long id) {
+        return em.find(User.class, id);
+    }
+
     public void save(User user) {
         em.persist(user);
     }

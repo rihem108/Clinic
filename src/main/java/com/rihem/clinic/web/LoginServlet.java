@@ -34,7 +34,7 @@ public class LoginServlet extends HttpServlet {
             req.getSession();        // make sure a session exists
             req.changeSessionId();   // new session id after login: prevents session fixation (R6)
             currentUser.login(user);
-            resp.sendRedirect(req.getContextPath() + "/specialties");
+            resp.sendRedirect(req.getContextPath() + currentUser.getHomePath());
         } catch (ValidationException e) {
             req.setAttribute("error", e.getMessage());
             req.setAttribute("username", username);

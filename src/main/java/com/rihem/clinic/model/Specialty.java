@@ -2,6 +2,8 @@ package com.rihem.clinic.model;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 @Table(name = "specialties")
 public class Specialty {
@@ -11,7 +13,12 @@ public class Specialty {
     private Long id;
 
     @Column(unique = true, nullable = false)
-    private String name;
+    private String name;@OneToMany(mappedBy = "specialty")
+    private List<Doctor> doctors;
+
+    public List<Doctor> getDoctors() { return doctors; }
+
+
 
     public Specialty() {}
 

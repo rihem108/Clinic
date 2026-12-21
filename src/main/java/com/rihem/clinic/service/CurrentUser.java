@@ -30,6 +30,13 @@ public class CurrentUser implements Serializable {
         return role == r;
     }
 
+    public String getHomePath() {
+        if (role == Role.PATIENT)   return "/patient/home";
+        if (role == Role.DOCTOR)    return "/doctor/home";
+        if (role == Role.RECEPTION) return "/reception/home";
+        return "/login";
+    }
+
     public Long getId() { return id; }
     public String getUsername() { return username; }
     public String getFullName() { return fullName; }

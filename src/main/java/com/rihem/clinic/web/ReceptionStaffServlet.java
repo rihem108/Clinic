@@ -1,6 +1,6 @@
 package com.rihem.clinic.web;
 
-import com.rihem.clinic.service.SpecialtyService;
+import com.rihem.clinic.service.ReceptionService;
 import com.rihem.clinic.service.ValidationException;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -10,23 +10,28 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
-@WebServlet("/specialties")
-public class SpecialtyServlet extends HttpServlet {
+// Reception creates an account for a new reception colleague.
+// Under /reception/ -> the filter lets only RECEPTION in.
+@WebServlet("/reception/staff")
+public class ReceptionStaffServlet extends HttpServlet {
 
     @Inject
-    private SpecialtyService specialtyService;
+    private ReceptionService receptionService;
 
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.setAttribute("specialties", specialtyService.getAll());
-        req.getRequestDispatcher("/WEB-INF/views/specialties.jsp").forward(req, resp);
+        req.getRequestDispatcher("/WEB-INF/views/reception-staff.jsp").forward(req, resp);
     }
 
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         try {
-            specialtyService.create(req.getParameter("name"));
-            resp.sendRedirect(req.getContextPath() + "/specialties");
+            receptionService.createReception(
+                    req.getParameter("username"),
+                    req.getParameter("password"),
+                    req.getParameter("fullName"),
+                    req.getParameter("phone"));
+            resp.sendRedirect(req.getContextPath() + "/reception/staff?created=1");   // PRG
         } catch (ValidationException e) {
             req.setAttribute("error", e.getMessage());
             doGet(req, resp);

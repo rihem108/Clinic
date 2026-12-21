@@ -20,6 +20,19 @@ public class SpecialtyRepository {
         return count > 0;
     }
 
+    public Specialty findById(Long id) {
+        return em.find(Specialty.class, id);
+    }
+
+    public Specialty findByName(String name) {
+        return em.createQuery(
+                        "SELECT s FROM Specialty s WHERE LOWER(s.name) = LOWER(:name)", Specialty.class)
+                .setParameter("name", name)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
+
     public List<Specialty> findAll() {
         return em.createQuery(
                         "SELECT s FROM Specialty s ORDER BY s.name", Specialty.class)
