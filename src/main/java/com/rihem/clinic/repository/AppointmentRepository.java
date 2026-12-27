@@ -30,6 +30,19 @@ public class AppointmentRepository {
         return count > 0;
     }
 
+    public boolean existsOverlappingForPatient(Long patientId, LocalDateTime start, LocalDateTime end) {
+        Long count = em.createQuery(
+                        "SELECT COUNT(a) FROM Appointment a " +
+                                "WHERE a.patient.id = :patientId AND a.status = :status " +
+                                "AND a.startTime < :end AND a.endTime > :start", Long.class)
+                .setParameter("patientId", patientId)
+                .setParameter("status", AppointmentStatus.BOOKED)
+                .setParameter("start", start)
+                .setParameter("end", end)
+                .getSingleResult();
+        return count > 0;
+    }
+
     // The booked appointments of one doctor between two times (e.g. one day)
     public List<Appointment> findBookedByDoctorBetween(Long doctorId, LocalDateTime from, LocalDateTime to) {
         return em.createQuery(

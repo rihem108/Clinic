@@ -10,9 +10,10 @@
 
 <h2>Add a window</h2>
 <form method="post" action="${pageContext.request.contextPath}/doctor/availability" class="row">
-    <label>Date <input type="date" name="date" value="<c:out value='${param.date}'/>"></label>
+    <input type="hidden" name="csrf" value="${sessionScope.csrfToken}">
+    <label>Date <input type="date" name="date" value="<c:out value='${param.date}'/>"><c:if test="${not empty fieldErrors.date}"><span class="field-error"><c:out value="${fieldErrors.date}"/></span></c:if></label>
     <label>From <input type="time" name="from" value="<c:out value='${param.from}'/>"></label>
-    <label>To <input type="time" name="to" value="<c:out value='${param.to}'/>"></label>
+    <label>To <input type="time" name="to" value="<c:out value='${param.to}'/>"><c:if test="${not empty fieldErrors.to}"><span class="field-error"><c:out value="${fieldErrors.to}"/></span></c:if></label>
     <button type="submit">Add</button>
 </form>
 
@@ -31,6 +32,7 @@
                     <td>${s.endTime.toLocalTime()}</td>
                     <td>
                         <form method="post" action="${pageContext.request.contextPath}/doctor/availability" class="inline">
+                            <input type="hidden" name="csrf" value="${sessionScope.csrfToken}">
                             <input type="hidden" name="slotId" value="${s.id}">
                             <button type="submit" name="action" value="remove">Remove</button>
                         </form>

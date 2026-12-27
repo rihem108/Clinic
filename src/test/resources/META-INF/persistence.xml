@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- For the TESTS only: H2 in memory, no WildFly, no datasource.
+     Another name (clinicTestPU), because the real clinicPU is also on the classpath. -->
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.2">
+    <persistence-unit name="clinicTestPU" transaction-type="RESOURCE_LOCAL">
+        <class>com.rihem.clinic.model.User</class>
+        <class>com.rihem.clinic.model.Specialty</class>
+        <class>com.rihem.clinic.model.Doctor</class>
+        <class>com.rihem.clinic.model.AvailabilitySlot</class>
+        <class>com.rihem.clinic.model.Appointment</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="jakarta.persistence.jdbc.url"
+                      value="jdbc:h2:mem:clinictest;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000"/>
+            <property name="jakarta.persistence.jdbc.user" value="sa"/>
+            <property name="jakarta.persistence.jdbc.password" value=""/>
+            <property name="hibernate.hbm2ddl.auto" value="create-drop"/>
+        </properties>
+    </persistence-unit>
+</persistence>

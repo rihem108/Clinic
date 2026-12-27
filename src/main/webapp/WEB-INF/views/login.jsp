@@ -14,6 +14,7 @@
     </c:if>
 
     <form method="post" action="${pageContext.request.contextPath}/login">
+        <input type="hidden" name="csrf" value="${sessionScope.csrfToken}">
         <p>
             <label>Username<br>
                 <input type="text" name="username" value="<c:out value='${username}'/>">

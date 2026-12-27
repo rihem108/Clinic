@@ -49,6 +49,7 @@ public class DoctorAvailabilityServlet extends HttpServlet {
             doGet(req, resp);
         } catch (ValidationException e) {
             req.setAttribute("error", e.getMessage());
+            req.setAttribute("fieldErrors", e.getFieldErrors());   // R7: messages under each field
             doGet(req, resp);
         }
     }

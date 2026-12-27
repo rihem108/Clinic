@@ -18,7 +18,8 @@ public class AuthService {
             throw new ValidationException("Username and password are required");
         }
         User user = userRepository.findByUsername(username.trim());
-
+        // Same message for "unknown user" and "wrong password":
+        // never tell an attacker which usernames exist.
         if (user == null || !BCrypt.checkpw(password, user.getPasswordHash())) {
             throw new ValidationException("Invalid username or password");
         }
@@ -29,5 +30,12 @@ public class AuthService {
             throw new ValidationException("This account is disabled");
         }
         return user;
+    }
+
+    // NEW (5d): is this account still ACTIVE in the database? Asked by AuthenticationFilter
+    // on every request, so "Disable" works at once, not only at the next login.
+    public boolean isActive(Long userId) {
+        User user = userRepository.findById(userId);
+        return user != null && user.getStatus() == UserStatus.ACTIVE;
     }
 }

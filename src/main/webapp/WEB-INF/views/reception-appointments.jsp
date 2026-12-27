@@ -20,6 +20,7 @@
     ${found.startTime.toLocalDate()} at ${found.startTime.toLocalTime()}, status ${found.status}
     <c:if test="${found.status == 'BOOKED'}">
         <form method="post" action="${pageContext.request.contextPath}/reception/appointments" class="inline">
+            <input type="hidden" name="csrf" value="${sessionScope.csrfToken}">
             <input type="hidden" name="appointmentId" value="${found.id}">
             <button type="submit" class="danger">Cancel</button>
         </form>
@@ -43,6 +44,7 @@
                     <td><span class="code"><c:out value="${a.cancellationCode}"/></span></td>
                     <td>
                         <form method="post" action="${pageContext.request.contextPath}/reception/appointments" class="inline">
+                            <input type="hidden" name="csrf" value="${sessionScope.csrfToken}">
                             <input type="hidden" name="appointmentId" value="${a.id}">
                             <button type="submit" class="danger">Cancel</button>
                         </form>

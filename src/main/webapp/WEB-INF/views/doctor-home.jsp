@@ -2,43 +2,12 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <jsp:include page="header.jsp" />
 
-<h1>My availability</h1>
+<h1>Doctor area</h1>
+<p class="muted">Welcome, <c:out value="${currentUser.fullName}"/>.</p>
 
-<c:if test="${not empty error}">
-    <p class="error"><c:out value="${error}"/></p>
-</c:if>
-
-<h2>Add a window</h2>
-<form method="post" action="${pageContext.request.contextPath}/doctor/availability" class="row">
-    <label>Date <input type="date" name="date" value="<c:out value='${param.date}'/>"></label>
-    <label>From <input type="time" name="from" value="<c:out value='${param.from}'/>"></label>
-    <label>To <input type="time" name="to" value="<c:out value='${param.to}'/>"></label>
-    <button type="submit">Add</button>
-</form>
-
-<h2>My windows</h2>
-<c:choose>
-    <c:when test="${empty slots}">
-        <p>No availability yet. Patients cannot book you until you add a window.</p>
-    </c:when>
-    <c:otherwise>
-        <table>
-            <tr><th>Day</th><th>From</th><th>To</th><th></th></tr>
-            <c:forEach var="s" items="${slots}">
-                <tr>
-                    <td>${s.startTime.toLocalDate()}</td>
-                    <td>${s.startTime.toLocalTime()}</td>
-                    <td>${s.endTime.toLocalTime()}</td>
-                    <td>
-                        <form method="post" action="${pageContext.request.contextPath}/doctor/availability" class="inline">
-                            <input type="hidden" name="slotId" value="${s.id}">
-                            <button type="submit" name="action" value="remove">Remove</button>
-                        </form>
-                    </td>
-                </tr>
-            </c:forEach>
-        </table>
-    </c:otherwise>
-</c:choose>
+<div class="cards">
+    <a href="${pageContext.request.contextPath}/doctor/availability"><strong>My availability</strong><span>Add the hours you work each day.</span></a>
+    <a href="${pageContext.request.contextPath}/doctor/schedule"><strong>My appointments</strong><span>See who is coming and when.</span></a>
+</div>
 
 <jsp:include page="footer.jsp" />

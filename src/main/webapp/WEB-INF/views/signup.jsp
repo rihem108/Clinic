@@ -10,6 +10,7 @@
     </c:if>
 
     <form method="post" action="${pageContext.request.contextPath}/signup">
+        <input type="hidden" name="csrf" value="${sessionScope.csrfToken}">
 
         <fieldset>
             <legend>I am a...</legend>
@@ -20,13 +21,13 @@
         </fieldset>
 
         <p><label>Full name<br>
-            <input type="text" name="fullName" value="<c:out value='${param.fullName}'/>"></label></p>
+            <input type="text" name="fullName" value="<c:out value='${param.fullName}'/>"></label><c:if test="${not empty fieldErrors.fullName}"><span class="field-error"><c:out value="${fieldErrors.fullName}"/></span></c:if></p>
         <p><label>Phone<br>
             <input type="text" name="phone" value="<c:out value='${param.phone}'/>"></label></p>
         <p><label>Username<br>
-            <input type="text" name="username" value="<c:out value='${param.username}'/>"></label></p>
+            <input type="text" name="username" value="<c:out value='${param.username}'/>"></label><c:if test="${not empty fieldErrors.username}"><span class="field-error"><c:out value="${fieldErrors.username}"/></span></c:if></p>
         <p><label>Password (at least 8 characters)<br>
-            <input type="password" name="password"></label></p>
+            <input type="password" name="password"></label><c:if test="${not empty fieldErrors.password}"><span class="field-error"><c:out value="${fieldErrors.password}"/></span></c:if></p>
 
         <%-- Hidden until "Doctor" is chosen. Stays open after an error if Doctor was chosen. --%>
         <fieldset id="doctorFields" ${param.role == 'DOCTOR' ? '' : 'hidden'}>
@@ -40,12 +41,12 @@
                             <c:out value="${s.name}"/>
                         </option>
                     </c:forEach>
-                </select></label></p>
+                </select></label><c:if test="${not empty fieldErrors.specialtyId}"><span class="field-error"><c:out value="${fieldErrors.specialtyId}"/></span></c:if></p>
             <p><label>...or a new specialty<br>
                 <input type="text" name="newSpecialty" value="<c:out value='${param.newSpecialty}'/>"></label></p>
             <p><label>Consultation length (minutes)<br>
                 <input type="number" name="consultationMinutes" min="10" max="120" step="5"
-                       value="${empty param.consultationMinutes ? 30 : param.consultationMinutes}"></label></p>
+                       value="${empty param.consultationMinutes ? 30 : param.consultationMinutes}"></label><c:if test="${not empty fieldErrors.consultationMinutes}"><span class="field-error"><c:out value="${fieldErrors.consultationMinutes}"/></span></c:if></p>
         </fieldset>
 
         <button type="submit">Create account</button>

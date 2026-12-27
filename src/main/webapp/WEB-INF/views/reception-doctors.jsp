@@ -26,6 +26,7 @@
                     <td>${d.consultationMinutes} min</td>
                     <td>
                         <form method="post" action="${pageContext.request.contextPath}/reception/doctors" class="inline">
+                            <input type="hidden" name="csrf" value="${sessionScope.csrfToken}">
                             <input type="hidden" name="doctorId" value="${d.id}">
                             <button type="submit" name="action" value="approve">Approve</button>
                             <button type="submit" name="action" value="reject">Reject</button>

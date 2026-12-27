@@ -5,6 +5,9 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
+import java.util.List;
+import jakarta.persistence.LockModeType;
+
 @Stateless
 public class UserRepository {
 
@@ -20,8 +23,17 @@ public class UserRepository {
                 .orElse(null);
     }
 
+    //every account, for the reception's Accounts page
+    public List<User> findAll() {
+        return em.createQuery("SELECT u FROM User u ORDER BY u.role, u.fullName", User.class)
+                .getResultList();
+    }
+
     public User findById(Long id) {
         return em.find(User.class, id);
+    }
+    public User findByIdForUpdate(Long id) {
+        return em.find(User.class, id, LockModeType.PESSIMISTIC_WRITE);
     }
 
     public void save(User user) {

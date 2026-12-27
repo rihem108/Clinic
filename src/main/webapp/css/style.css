@@ -117,3 +117,9 @@ tr:last-child td { border-bottom: none; }
 .badge-BOOKED { background: var(--success-light); color: var(--success); }
 .badge-CANCELLED { background: #f3f4f6; color: var(--muted); }
 .code { font-family: Consolas, monospace; background: #f3f4f6; padding: 2px 6px; border-radius: 4px; }
+
+/* ---------- NEW in 5a ---------- */
+.field-error { display: block; color: var(--danger); font-size: .88rem; font-weight: 600; margin-top: 4px; }
+.badge-ACTIVE { background: var(--success-light); color: var(--success); }
+.badge-PENDING { background: #fef3c7; color: #92400e; }
+.badge-DISABLED { background: #f3f4f6; color: var(--muted); }

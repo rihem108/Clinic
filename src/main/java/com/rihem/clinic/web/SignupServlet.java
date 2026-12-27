@@ -72,6 +72,7 @@ public class SignupServlet extends HttpServlet {
             }
         } catch (ValidationException e) {
             req.setAttribute("error", e.getMessage());
+            req.setAttribute("fieldErrors", e.getFieldErrors());   // R7: messages under each field
             doGet(req, resp);
         }
     }

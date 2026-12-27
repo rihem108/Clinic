@@ -7,6 +7,8 @@ import com.rihem.clinic.repository.UserRepository;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.mindrot.jbcrypt.BCrypt;
 
 @Stateless
@@ -19,14 +21,11 @@ public class PatientService {
     // ACTIVE at once: no approval needed (only doctors wait for reception).
     @Transactional
     public User register(String username, String password, String fullName, String phone) {
-        if (isBlank(username) || isBlank(password) || isBlank(fullName)) {
-            throw new ValidationException("Username, password and full name are required");
-        }
-        if (password.length() < 8) {
-            throw new ValidationException("Password must be at least 8 characters");
-        }
-        if (userRepository.findByUsername(username.trim()) != null) {
-            throw new ValidationException("This username is already taken");
+        // R7: collect ALL field errors, then throw once
+        Map<String, String> errors = new LinkedHashMap<>();
+        AccountValidator.check(username, password, fullName, userRepository, errors);
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
         }
 
         User user = new User();
@@ -38,9 +37,5 @@ public class PatientService {
         user.setStatus(UserStatus.ACTIVE);
         userRepository.save(user);
         return user;
-    }
-
-    private boolean isBlank(String s) {
-        return s == null || s.isBlank();
     }
 }

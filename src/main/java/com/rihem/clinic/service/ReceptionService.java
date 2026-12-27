@@ -7,6 +7,9 @@ import com.rihem.clinic.repository.UserRepository;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import org.mindrot.jbcrypt.BCrypt;
 
 @Stateless
@@ -19,14 +22,10 @@ public class ReceptionService {
     // Nobody can become reception from the public sign-up page.
     @Transactional
     public User createReception(String username, String password, String fullName, String phone) {
-        if (isBlank(username) || isBlank(password) || isBlank(fullName)) {
-            throw new ValidationException("Username, password and full name are required");
-        }
-        if (password.length() < 8) {
-            throw new ValidationException("Password must be at least 8 characters");
-        }
-        if (userRepository.findByUsername(username.trim()) != null) {
-            throw new ValidationException("This username is already taken");
+        Map<String, String> errors = new LinkedHashMap<>();
+        AccountValidator.check(username, password, fullName, userRepository, errors);
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
         }
 
         User user = new User();
@@ -40,7 +39,30 @@ public class ReceptionService {
         return user;
     }
 
-    private boolean isBlank(String s) {
-        return s == null || s.isBlank();
+    // ---------- NEW in 5a: disable / enable accounts ----------
+
+    public List<User> getAllAccounts() {
+        return userRepository.findAll();
+    }
+
+    // Reception can disable an ACTIVE account (it cannot log in any more)
+    // and enable a DISABLED one again. PENDING doctors are handled on the approval page.
+    @Transactional
+    public void changeStatus(Long receptionUserId, Long targetUserId, boolean enable) {
+        User user = targetUserId == null ? null : userRepository.findById(targetUserId);
+        if (user == null) {
+            throw new ValidationException("Unknown account");                 // "not found"
+        }
+        if (user.getId().equals(receptionUserId)) {
+            throw new ValidationException("You cannot disable your own account");
+        }
+        if (enable && user.getStatus() == UserStatus.DISABLED) {
+            user.setStatus(UserStatus.ACTIVE);
+        } else if (!enable && user.getStatus() == UserStatus.ACTIVE) {
+            user.setStatus(UserStatus.DISABLED);
+        } else {
+            throw new ValidationException("This account cannot be changed here");
+        }
+        // managed entity: saved at the end of the transaction
     }
 }

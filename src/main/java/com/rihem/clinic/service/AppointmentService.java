@@ -33,7 +33,7 @@ public class AppointmentService {
     public Doctor getActiveDoctor(Long doctorId) {
         Doctor doctor = doctorId == null ? null : doctorRepository.findById(doctorId);
         if (doctor == null || doctor.getUser().getStatus() != UserStatus.ACTIVE) {
-            throw new ValidationException("Unknown doctor");
+            throw new UnknownResourceException("Unknown doctor");
         }
         return doctor;
     }
@@ -79,7 +79,7 @@ public class AppointmentService {
         // 1. Lock (pessimistic write lock on the doctor's row)
         Doctor doctor = doctorId == null ? null : doctorRepository.findByIdForUpdate(doctorId);
         if (doctor == null || doctor.getUser().getStatus() != UserStatus.ACTIVE) {
-            throw new ValidationException("Unknown doctor");
+            throw new UnknownResourceException("Unknown doctor");
         }
         LocalDateTime end = start.plusMinutes(doctor.getConsultationMinutes());
 
@@ -91,11 +91,18 @@ public class AppointmentService {
             throw new ValidationException("The doctor is not available at this time");
         }
         if (appointmentRepository.existsOverlapping(doctor.getId(), start, end)) {
-            throw new ValidationException("Sorry, this time was just booked. Choose another one");
+            throw new ConflictException("Sorry, this time was just booked. Choose another one");
         }
-        User patient = userRepository.findById(patientUserId);
+        // Lock the patient row too (always AFTER the doctor: same order everywhere, so no deadlock).
+        // Two bookings of the same patient with two different doctors at the same moment:
+        // the second waits here, then sees the first one in the check below.
+        User patient = userRepository.findByIdForUpdate(patientUserId);
         if (patient == null || patient.getRole() != Role.PATIENT) {
             throw new ValidationException("Only a patient can book");
+        }
+        // NEW (5b): the patient must be free too, whatever the doctor
+        if (appointmentRepository.existsOverlappingForPatient(patient.getId(), start, end)) {
+            throw new ConflictException("You already have an appointment at this time");
         }
 
         // 3. Insert
@@ -120,13 +127,15 @@ public class AppointmentService {
     // more than 48 hours from now. After that, only reception can cancel.
     @Transactional
     public void cancelByPatient(Long patientUserId, Long appointmentId) {
-        Appointment a = findBooked(appointmentId);
-        // R6: a patient may cancel ONLY their own appointment
-        if (!a.getPatient().getId().equals(patientUserId)) {
-            throw new ValidationException("Unknown appointment");
+        // R6: a patient may cancel ONLY their own appointment ("not yours").
+        // CHANGED (5c): checked first, before we say anything about its status.
+        Appointment a = appointmentId == null ? null : appointmentRepository.findById(appointmentId);
+        if (a != null && !a.getPatient().getId().equals(patientUserId)) {
+            throw new AccessDeniedException("This appointment is not yours");
         }
+        a = findBooked(appointmentId);
         if (!a.getStartTime().isAfter(LocalDateTime.now().plusHours(48))) {
-            throw new ValidationException("Less than 48 hours before the appointment: please call reception");
+            throw new ConflictException("Less than 48 hours before the appointment: please call reception");
         }
         a.setStatus(AppointmentStatus.CANCELLED);   // managed entity: saved at commit
     }
@@ -143,7 +152,7 @@ public class AppointmentService {
         }
         Appointment a = appointmentRepository.findByCode(code.trim().toUpperCase());
         if (a == null) {
-            throw new ValidationException("No appointment with this code");
+            throw new UnknownResourceException("No appointment with this code");
         }
         return a;
     }
@@ -174,10 +183,10 @@ public class AppointmentService {
     private Appointment findBooked(Long appointmentId) {
         Appointment a = appointmentId == null ? null : appointmentRepository.findById(appointmentId);
         if (a == null) {
-            throw new ValidationException("Unknown appointment");
+            throw new UnknownResourceException("Unknown appointment");
         }
         if (a.getStatus() != AppointmentStatus.BOOKED) {
-            throw new ValidationException("This appointment is already cancelled");
+            throw new ConflictException("This appointment is already cancelled");
         }
         return a;
     }
@@ -195,9 +204,55 @@ public class AppointmentService {
         }
         User user = userRepository.findByUsername(username.trim());
         if (user == null || user.getRole() != Role.PATIENT || user.getStatus() != UserStatus.ACTIVE) {
-            throw new ValidationException("No active patient with this username");
+            throw new UnknownResourceException("No active patient with this username");
         }
         return user;
+    }
+
+    // ---------- NEW in 5c: used by the REST API ----------
+    // The role check is HERE, in the service (R6): nobody can reach the data without it.
+
+    // A patient books for themselves. Reception books for the patient it names.
+    @Transactional
+    public Appointment bookAs(Long userId, Role role, String patientUsername,
+                              Long doctorId, LocalDateTime start) {
+        if (role == Role.PATIENT) {
+            return book(userId, doctorId, start);
+        }
+        if (role == Role.RECEPTION) {
+            return book(findPatient(patientUsername).getId(), doctorId, start);
+        }
+        throw new AccessDeniedException("Only a patient or the reception can book");
+    }
+
+    // A patient cancels their own appointment (48h rule). Reception cancels any.
+    @Transactional
+    public void cancelByCode(Long userId, Role role, String code) {
+        if (role != Role.PATIENT && role != Role.RECEPTION) {
+            throw new AccessDeniedException("Only a patient or the reception can cancel");
+        }
+        Long appointmentId = findByCode(code).getId();
+        if (role == Role.PATIENT) {
+            cancelByPatient(userId, appointmentId);
+        } else {
+            cancelByReception(appointmentId);
+        }
+    }
+
+    // The daily schedule shows patients' names and phones: only this doctor, or reception.
+    public List<Appointment> getScheduleAs(Long userId, Role role, Long doctorId, LocalDate date) {
+        if (role != Role.DOCTOR && role != Role.RECEPTION) {
+            throw new AccessDeniedException("The schedule is for the clinic staff");
+        }
+        Doctor doctor = doctorRepository.findById(doctorId);
+        if (doctor == null) {
+            throw new UnknownResourceException("Unknown doctor");
+        }
+        if (role == Role.DOCTOR && !doctor.getUser().getId().equals(userId)) {
+            throw new AccessDeniedException("This schedule is not yours");
+        }
+        return appointmentRepository.findBookedByDoctorBetween(
+                doctorId, date.atStartOfDay(), date.plusDays(1).atStartOfDay());
     }
 
     // The block must be inside a window AND start on the window's grid
@@ -205,8 +260,10 @@ public class AppointmentService {
     private boolean isInsideAWindow(Doctor doctor, LocalDateTime start, LocalDateTime end) {
         for (AvailabilitySlot w : slotRepository.findByDoctorBetween(doctor.getId(), start, end)) {
             boolean inside = !start.isBefore(w.getStartTime()) && !end.isAfter(w.getEndTime());
-            long fromWindowStart = Duration.between(w.getStartTime(), start).toMinutes();
-            if (inside && fromWindowStart % doctor.getConsultationMinutes() == 0) {
+            // CHANGED (5c): seconds, not minutes. toMinutes() cuts the seconds off, so 09:30:30 was accepted.
+            long fromWindowStart = Duration.between(w.getStartTime(), start).toSeconds();
+            if (inside && start.getNano() == 0
+                    && fromWindowStart % (doctor.getConsultationMinutes() * 60L) == 0) {
                 return true;
             }
         }

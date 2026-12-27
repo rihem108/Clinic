@@ -10,6 +10,7 @@
     <a href="${pageContext.request.contextPath}/reception/book"><strong>Book for a patient</strong><span>For a patient who phones or walks in.</span></a>
     <a href="${pageContext.request.contextPath}/reception/appointments"><strong>Appointments</strong><span>Search by booking code and cancel.</span></a>
     <a href="${pageContext.request.contextPath}/reception/staff"><strong>New reception account</strong><span>Create an account for a colleague.</span></a>
+    <a href="${pageContext.request.contextPath}/reception/accounts"><strong>Accounts</strong><span>Disable or enable an account.</span></a>
 </div>
 
 <jsp:include page="footer.jsp" />

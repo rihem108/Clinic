@@ -25,6 +25,7 @@
                         <c:choose>
                             <c:when test="${a.status == 'BOOKED' and a.startTime.isAfter(cancelLimit)}">
                                 <form method="post" action="${pageContext.request.contextPath}/patient/appointments" class="inline">
+                                    <input type="hidden" name="csrf" value="${sessionScope.csrfToken}">
                                     <input type="hidden" name="appointmentId" value="${a.id}">
                                     <button type="submit" class="danger">Cancel</button>
                                 </form>

@@ -31,6 +31,7 @@
                     <a href="${pageContext.request.contextPath}/reception/doctors">Doctors to approve</a>
                     <a href="${pageContext.request.contextPath}/reception/book">Book</a>
                     <a href="${pageContext.request.contextPath}/reception/appointments">Appointments</a>
+                    <a href="${pageContext.request.contextPath}/reception/accounts">Accounts</a>
                 </c:when>
             </c:choose>
         </nav>
@@ -40,6 +41,7 @@
                 <c:when test="${currentUser.loggedIn}">
                     <span><c:out value="${currentUser.fullName}"/></span>
                     <form method="post" action="${pageContext.request.contextPath}/logout" class="inline">
+                        <input type="hidden" name="csrf" value="${sessionScope.csrfToken}">
                         <button type="submit" class="btn btn-light">Sign out</button>
                     </form>
                 </c:when>

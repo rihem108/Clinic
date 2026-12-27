@@ -7,7 +7,9 @@ import com.rihem.clinic.repository.UserRepository;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.mindrot.jbcrypt.BCrypt;
 
 @Stateless
@@ -28,18 +30,17 @@ public class DoctorService {
     public Doctor signUp(String username, String password, String fullName, String phone,
                          Long specialtyId, String newSpecialtyName, int consultationMinutes) {
 
-        // 1. Validate the input
-        if (isBlank(username) || isBlank(password) || isBlank(fullName)) {
-            throw new ValidationException("Username, password and full name are required");
-        }
-        if (password.length() < 8) {
-            throw new ValidationException("Password must be at least 8 characters");
-        }
+        // 1. Validate the input: collect ALL field errors, then throw once (R7)
+        Map<String, String> errors = new LinkedHashMap<>();
+        AccountValidator.check(username, password, fullName, userRepository, errors);
         if (consultationMinutes < 10 || consultationMinutes > 120) {
-            throw new ValidationException("Consultation length must be between 10 and 120 minutes");
+            errors.put("consultationMinutes", "Between 10 and 120 minutes");
         }
-        if (userRepository.findByUsername(username.trim()) != null) {
-            throw new ValidationException("This username is already taken");
+        if (isBlank(newSpecialtyName) && specialtyId == null) {
+            errors.put("specialtyId", "Choose a specialty or type a new one");
+        }
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
         }
 
         // 2. Specialty: a new one typed by the doctor, or one chosen from the list
@@ -51,13 +52,11 @@ public class DoctorService {
                 specialty.setName(newSpecialtyName.trim());
                 specialtyRepository.save(specialty);
             }
-        } else if (specialtyId != null) {
+        } else {
             specialty = specialtyRepository.findById(specialtyId);
             if (specialty == null) {
-                throw new ValidationException("Unknown specialty");
+                throw new ValidationException(Map.of("specialtyId", "Unknown specialty"));
             }
-        } else {
-            throw new ValidationException("Choose a specialty or type a new one");
         }
 
         // 3. The login account: PENDING until reception approves it

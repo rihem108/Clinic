@@ -1,0 +1,149 @@
+
+@base = http://localhost:8080/Clinic-1.0-SNAPSHOT
+@doctorId = 1
+@date = 2026-12-29
+@doctorUser = doctor
+@doctorPassword = Doctor123!
+@patientUser = patient
+@patientPassword = Patient123!
+
+### List doctors: public -> 200
+GET {{base}}/api/doctors
+
+> {%
+    client.test("200", () => client.assert(response.status === 200, "status " + response.status));
+%}
+
+### Free slots without login -> 401
+// @no-cookie-jar
+GET {{base}}/api/doctors/{{doctorId}}/slots?date={{date}}
+
+> {%
+    client.test("401", () => client.assert(response.status === 401, "status " + response.status));
+%}
+
+### Open the login page and keep its CSRF token
+GET {{base}}/login
+
+> {%
+    client.global.set("csrf", response.body.match(/name="csrf" value="([^"]+)"/)[1]);
+%}
+
+### Sign in as the PATIENT -> 302
+// @no-redirect
+POST {{base}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username={{patientUser}}&password={{patientPassword}}&csrf={{csrf}}
+
+> {%
+    client.test("302", () => client.assert(response.status === 302, "wrong username or password?"));
+%}
+
+### Free slots -> 200 (keeps the first free time)
+GET {{base}}/api/doctors/{{doctorId}}/slots?date={{date}}
+
+> {%
+    client.test("200", () => client.assert(response.status === 200, "status " + response.status));
+    client.test("at least one free slot", () => client.assert(response.body.length > 0, "no window on this date?"));
+    client.global.set("start", response.body[0].startTime);
+%}
+
+###. Free slots, wrong date -> 400
+GET {{base}}/api/doctors/{{doctorId}}/slots?date=hello
+
+> {%
+    client.test("400", () => client.assert(response.status === 400, "status " + response.status));
+%}
+
+### Unknown doctor -> 404
+GET {{base}}/api/doctors/999999/slots?date={{date}}
+
+> {%
+    client.test("404", () => client.assert(response.status === 404, "status " + response.status));
+%}
+
+### Book without the CSRF header -> 403
+POST {{base}}/api/appointments
+Content-Type: application/json
+
+{ "doctorId": {{doctorId}}, "startTime": "{{start}}" }
+
+> {%
+    client.test("403", () => client.assert(response.status === 403, "status " + response.status));
+%}
+
+### Book -> 201 (keeps the code)
+POST {{base}}/api/appointments
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{ "doctorId": {{doctorId}}, "startTime": "{{start}}" }
+
+> {%
+    client.test("201", () => client.assert(response.status === 201, "status " + response.status));
+    client.global.set("code", response.body.code);
+%}
+
+### Book the same time again -> 409
+POST {{base}}/api/appointments
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{ "doctorId": {{doctorId}}, "startTime": "{{start}}" }
+
+> {%
+    client.test("409", () => client.assert(response.status === 409, "status " + response.status));
+%}
+
+### A patient asks for the doctor's schedule -> 403
+GET {{base}}/api/doctors/{{doctorId}}/schedule?date={{date}}
+
+> {%
+    client.test("403", () => client.assert(response.status === 403, "status " + response.status));
+%}
+
+### Cancel -> 204
+DELETE {{base}}/api/appointments/{{code}}
+X-CSRF-Token: {{csrf}}
+
+> {%
+    client.test("204", () => client.assert(response.status === 204, "status " + response.status));
+%}
+
+### Cancel again -> 409
+DELETE {{base}}/api/appointments/{{code}}
+X-CSRF-Token: {{csrf}}
+
+> {%
+    client.test("409", () => client.assert(response.status === 409, "status " + response.status));
+%}
+
+### Sign in as the DOCTOR -> 302
+// @no-redirect
+POST {{base}}/login
+Content-Type: application/x-www-form-urlencoded
+
+username={{doctorUser}}&password={{doctorPassword}}&csrf={{csrf}}
+
+> {%
+    client.test("302", () => client.assert(response.status === 302, "wrong username or password?"));
+%}
+
+### My schedule -> 200
+GET {{base}}/api/doctors/{{doctorId}}/schedule?date={{date}}
+
+> {%
+    client.test("200", () => client.assert(response.status === 200, "status " + response.status + " (is doctorId this doctor?)"));
+%}
+
+### A doctor cannot book -> 403
+POST {{base}}/api/appointments
+Content-Type: application/json
+X-CSRF-Token: {{csrf}}
+
+{ "doctorId": {{doctorId}}, "startTime": "{{start}}" }
+
+> {%
+    client.test("403", () => client.assert(response.status === 403, "status " + response.status));
+%}

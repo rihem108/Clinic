@@ -34,6 +34,7 @@ public class ReceptionStaffServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/reception/staff?created=1");   // PRG
         } catch (ValidationException e) {
             req.setAttribute("error", e.getMessage());
+            req.setAttribute("fieldErrors", e.getFieldErrors());   // R7: messages under each field
             doGet(req, resp);
         }
     }

@@ -37,6 +37,7 @@
             <div class="slots">
                 <c:forEach var="t" items="${slots}">
                     <form method="post" action="${pageContext.request.contextPath}/reception/book" class="inline">
+                        <input type="hidden" name="csrf" value="${sessionScope.csrfToken}">
                         <input type="hidden" name="patient" value="<c:out value='${patientUser.username}'/>">
                         <input type="hidden" name="doctorId" value="${param.doctorId}">
                         <input type="hidden" name="date" value="${date}">
