@@ -3,7 +3,7 @@ package com.rihem.clinic.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
-// A time window when a doctor works, e.g. 2026-12-24 09:00 -> 12:00.
+// A time window when a doctor works
 // Patients will later book appointments INSIDE these windows.
 @Entity
 @Table(name = "availability_slots")
@@ -13,7 +13,7 @@ public class AvailabilitySlot {
     @GeneratedValue
     private Long id;
 
-    // Many windows belong to one doctor (foreign key doctor_id).
+    // Many windows belong to one doctor
     @ManyToOne
     @JoinColumn(name = "doctor_id", nullable = false)
     private Doctor doctor;

@@ -25,12 +25,12 @@ public class DoctorService {
     private DoctorRepository doctorRepository;
 
     // One transaction: the User, the (maybe new) Specialty and the Doctor
-    // are saved together, or none of them is (Chapter 3, 3.4).
+    // are saved together, or none of them is
     @Transactional
     public Doctor signUp(String username, String password, String fullName, String phone,
                          Long specialtyId, String newSpecialtyName, int consultationMinutes) {
 
-        // 1. Validate the input: collect ALL field errors, then throw once (R7)
+        // 1. Validate the input: collect ALL field errors, then throw once
         Map<String, String> errors = new LinkedHashMap<>();
         AccountValidator.check(username, password, fullName, userRepository, errors);
         if (consultationMinutes < 10 || consultationMinutes > 120) {

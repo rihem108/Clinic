@@ -3,7 +3,7 @@ package com.rihem.clinic.service;
 import com.rihem.clinic.repository.UserRepository;
 import java.util.Map;
 
-// Validator class (R7): the account rules in ONE place, used by
+// Validator class: the account rules in ONE place, used by
 // PatientService, DoctorService and ReceptionService.
 // It does not throw: it ADDS messages to the map, so the user sees every problem at once.
 public class AccountValidator {

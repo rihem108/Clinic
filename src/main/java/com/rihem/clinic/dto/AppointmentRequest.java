@@ -1,6 +1,6 @@
 package com.rihem.clinic.dto;
 
-// The JSON that the client sends to POST /api/appointments (like OrderRequest in Lab 5).
+// The JSON that the client sends to POST /api/appointments
 // startTime is a String: AppointmentResource parses it, so a bad date gives a clear 400.
 public class AppointmentRequest {
 

@@ -23,7 +23,7 @@ public class Appointment {
     @Column(nullable = false)
     private LocalDateTime startTime;
 
-    // startTime + the doctor's consultation length (saved, so the overlap query is simple)
+    // startTime + the doctor's consultation length
     @Column(nullable = false)
     private LocalDateTime endTime;
 

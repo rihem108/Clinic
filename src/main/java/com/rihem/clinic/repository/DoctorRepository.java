@@ -29,13 +29,13 @@ public class DoctorRepository {
                 .getResultList();
     }
 
-    // NEW (3e-2): read the doctor AND lock the row (SELECT ... FOR UPDATE).
+    // read the doctor AND lock the row
     // A second transaction asking for the same lock WAITS until the first one ends.
     public Doctor findByIdForUpdate(Long id) {
         return em.find(Doctor.class, id, LockModeType.PESSIMISTIC_WRITE);
     }
 
-    // NEW (3e-1): the doctor profile of the logged-in user
+    // the doctor profile of the logged-in user
     public Doctor findByUserId(Long userId) {
         return em.createQuery(
                         "SELECT d FROM Doctor d WHERE d.user.id = :userId", Doctor.class)
@@ -53,7 +53,7 @@ public class DoctorRepository {
                 .getResultList();
     }
 
-    // NEW (3e-4): every approved doctor, for the reception's booking page
+    // every approved doctor, for the reception's booking page
     public List<Doctor> findAllActive() {
         return em.createQuery(
                         "SELECT d FROM Doctor d WHERE d.user.status = :status " +

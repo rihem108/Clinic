@@ -40,7 +40,6 @@ public class AppointmentService {
 
     // FREE SLOTS: cut each window of that day into blocks of consultationMinutes,
     // then drop the blocks in the past and the blocks that overlap a booked appointment.
-    // Example: window 09:00-11:00, 30 min, 10:00 booked -> 09:00, 09:30, 10:30
     public List<LocalDateTime> getFreeSlots(Long doctorId, LocalDate date) {
         Doctor doctor = getActiveDoctor(doctorId);
         int minutes = doctor.getConsultationMinutes();
@@ -100,7 +99,7 @@ public class AppointmentService {
         if (patient == null || patient.getRole() != Role.PATIENT) {
             throw new ValidationException("Only a patient can book");
         }
-        // NEW (5b): the patient must be free too, whatever the doctor
+        // the patient must be free too, whatever the doctor
         if (appointmentRepository.existsOverlappingForPatient(patient.getId(), start, end)) {
             throw new ConflictException("You already have an appointment at this time");
         }
@@ -117,8 +116,6 @@ public class AppointmentService {
         return a;
     }
 
-    // ---------- NEW in 3e-3: lists and cancellation ----------
-
     public List<Appointment> getMyAppointments(Long patientUserId) {
         return appointmentRepository.findByPatient(patientUserId);
     }
@@ -127,8 +124,8 @@ public class AppointmentService {
     // more than 48 hours from now. After that, only reception can cancel.
     @Transactional
     public void cancelByPatient(Long patientUserId, Long appointmentId) {
-        // R6: a patient may cancel ONLY their own appointment ("not yours").
-        // CHANGED (5c): checked first, before we say anything about its status.
+        // a patient may cancel ONLY their own appointment
+        // checked first, before we say anything about its status.
         Appointment a = appointmentId == null ? null : appointmentRepository.findById(appointmentId);
         if (a != null && !a.getPatient().getId().equals(patientUserId)) {
             throw new AccessDeniedException("This appointment is not yours");
@@ -137,7 +134,7 @@ public class AppointmentService {
         if (!a.getStartTime().isAfter(LocalDateTime.now().plusHours(48))) {
             throw new ConflictException("Less than 48 hours before the appointment: please call reception");
         }
-        a.setStatus(AppointmentStatus.CANCELLED);   // managed entity: saved at commit
+        a.setStatus(AppointmentStatus.CANCELLED);
     }
 
     // Reception can cancel any booked appointment, at any time
@@ -171,7 +168,7 @@ public class AppointmentService {
                 doctor.getId(), date.atStartOfDay(), date.plusDays(1).atStartOfDay());
     }
 
-    // NEW (3e-6) Doctor: all my upcoming booked appointments
+    // Doctor: all my upcoming booked appointments
     public List<Appointment> getDoctorUpcoming(Long doctorUserId) {
         Doctor doctor = doctorRepository.findByUserId(doctorUserId);
         if (doctor == null) {
@@ -191,7 +188,7 @@ public class AppointmentService {
         return a;
     }
 
-    // ---------- NEW in 3e-4: reception books for a patient ----------
+    // reception books for a patient
 
     public List<Doctor> getAllActiveDoctors() {
         return doctorRepository.findAllActive();
@@ -209,8 +206,8 @@ public class AppointmentService {
         return user;
     }
 
-    // ---------- NEW in 5c: used by the REST API ----------
-    // The role check is HERE, in the service (R6): nobody can reach the data without it.
+    // used by the REST API
+    // The role check is HERE, in the service : nobody can reach the data without it.
 
     // A patient books for themselves. Reception books for the patient it names.
     @Transactional

@@ -32,7 +32,7 @@ public class AuthService {
         return user;
     }
 
-    // NEW (5d): is this account still ACTIVE in the database? Asked by AuthenticationFilter
+    // is this account still ACTIVE in the database? Asked by AuthenticationFilter
     // on every request, so "Disable" works at once, not only at the next login.
     public boolean isActive(Long userId) {
         User user = userRepository.findById(userId);

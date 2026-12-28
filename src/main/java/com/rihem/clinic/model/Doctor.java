@@ -10,7 +10,7 @@ public class Doctor {
     @GeneratedValue
     private Long id;
 
-    // Many doctors belong to one specialty (owns the foreign key specialty_id).
+    // Many doctors belong to one specialty
     @ManyToOne
     @JoinColumn(name = "specialty_id", nullable = false)
     private Specialty specialty;

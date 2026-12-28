@@ -2,8 +2,8 @@ package com.rihem.clinic.dto;
 
 import com.rihem.clinic.model.Doctor;
 
-// What the API shows about a doctor. NO username, phone, status or passwordHash (R5).
-// The JSON provider reads the getters (Lab 5, Troubleshooting).
+// What the API shows about a doctor. NO username, phone, status or passwordHash
+// The JSON provider reads the getters
 public class DoctorDTO {
 
     private Long id;

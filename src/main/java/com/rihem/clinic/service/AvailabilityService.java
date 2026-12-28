@@ -71,7 +71,7 @@ public class AvailabilityService {
         if (slot == null || !slot.getDoctor().getId().equals(doctor.getId())) {
             throw new ValidationException("Unknown availability window");
         }
-        // NEW (3e-3): do not leave booked patients outside any window
+        // do not leave booked patients outside any window
         if (appointmentRepository.existsOverlapping(doctor.getId(), slot.getStartTime(), slot.getEndTime())) {
             throw new ValidationException("This window has booked appointments. Cancel them first");
         }

@@ -28,7 +28,7 @@ public class AvailabilitySlotRepository {
                 .getResultList();
     }
 
-    // NEW (3e-2): the windows of one doctor between two times (e.g. one day)
+    // the windows of one doctor between two times
     public List<AvailabilitySlot> findByDoctorBetween(Long doctorId, LocalDateTime from, LocalDateTime to) {
         return em.createQuery(
                         "SELECT s FROM AvailabilitySlot s " +
@@ -40,7 +40,6 @@ public class AvailabilitySlotRepository {
                 .getResultList();
     }
 
-    // Same overlap rule as the design note (half-open intervals):
     // existing.start < new.end AND existing.end > new.start
     public boolean existsOverlapping(Long doctorId, LocalDateTime start, LocalDateTime end) {
         Long count = em.createQuery(

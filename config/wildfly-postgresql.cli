@@ -1,0 +1,7 @@
+# Run once against a running WildFly, from the folder that holds the driver jar:
+#   jboss-cli.sh --connect --resolve-parameter-values --file=config/wildfly-postgresql.cli
+# Needs the environment variables CLINIC_DB_URL, CLINIC_DB_USER, CLINIC_DB_PASSWORD
+# (they must be set for the WildFly process too: the server reads them at run time).
+module add --name=org.postgresql --resources=postgresql.jar --dependencies=java.se,jakarta.transaction.api
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-class-name=org.postgresql.Driver)
+data-source add --name=ClinicDS --jndi-name=java:jboss/datasources/ClinicDS --driver-name=postgresql --connection-url=${env.CLINIC_DB_URL} --user-name=${env.CLINIC_DB_USER} --password=${env.CLINIC_DB_PASSWORD} --validate-on-match=true --valid-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLValidConnectionChecker

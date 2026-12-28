@@ -1,6 +1,6 @@
 package com.rihem.clinic.dto;
 
-// Every API error has the same JSON shape: { "message": "...", "status": 409 }
+// Every API error has the same JSON shape
 public class ErrorDTO {
 
     private int status;

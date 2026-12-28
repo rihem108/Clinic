@@ -2,7 +2,7 @@ package com.rihem.clinic.dto;
 
 import java.time.LocalDateTime;
 
-// One free block, e.g. 09:00 -> 09:30
+// One free block
 public class SlotDTO {
 
     private LocalDateTime startTime;

@@ -14,9 +14,9 @@ public class AppointmentRepository {
     @PersistenceContext(unitName = "clinicPU")
     private EntityManager em;
 
-    // THE overlap rule from the design note (half-open intervals):
+    // THE overlap rule
     // existing.start < requested.end AND existing.end > requested.start
-    // Only BOOKED appointments count (a cancelled one frees the time).
+    // Only BOOKED appointments count
     public boolean existsOverlapping(Long doctorId, LocalDateTime start, LocalDateTime end) {
         Long count = em.createQuery(
                         "SELECT COUNT(a) FROM Appointment a " +
@@ -43,7 +43,7 @@ public class AppointmentRepository {
         return count > 0;
     }
 
-    // The booked appointments of one doctor between two times (e.g. one day)
+    // The booked appointments of one doctor between two times
     public List<Appointment> findBookedByDoctorBetween(Long doctorId, LocalDateTime from, LocalDateTime to) {
         return em.createQuery(
                         "SELECT a FROM Appointment a " +
@@ -56,8 +56,6 @@ public class AppointmentRepository {
                 .setParameter("to", to)
                 .getResultList();
     }
-
-    // ---------- NEW in 3e-3 ----------
 
     public Appointment findById(Long id) {
         return em.find(Appointment.class, id);
@@ -92,7 +90,7 @@ public class AppointmentRepository {
                 .getResultList();
     }
 
-    // NEW (3e-6) Doctor: all my booked appointments from now on
+    // Doctor: all my booked appointments from now on
     public List<Appointment> findUpcomingBookedByDoctor(Long doctorId, LocalDateTime now) {
         return em.createQuery(
                         "SELECT a FROM Appointment a WHERE a.doctor.id = :doctorId " +
